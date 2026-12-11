@@ -1,26 +1,36 @@
-# Tail the changes in the NPO Frontend Media API
+= Tail the changes in the NPO Frontend Media API
 
 
 Using java and the client at https://github.com/npo-poms/api-clients
 
 To run
-```bash
+
+[source,bash]
+----
 mvn compile exec:java
-```
+----
 
 (this is also default target)
 
 To run against TEST|DEV|LOCALHOST
 
-```bash
+[source,bash]
+----
 mvn -Denv=[TEST|DEV|LOCALHOST]
-```
+----
 
 You can also make a 'fat' jar
-```bash
+
+[source,bash]
+----
 mvn package
-```
+----
 and then call it like so:
-```bash
+
+[source,bash]
+----
  java -jar target/followchanges.jar -e prod -p vpro-predictions -s '2020-06-19T10:40'
-```
+----
+
+Some dependencies may be published to GitHub Packages only. Maven needs credentials for that, so add to your
+`~/.m2/settings.xml` a server `github-npopoms-repositories`, with your GitHub user name and a token with `read:packages`.

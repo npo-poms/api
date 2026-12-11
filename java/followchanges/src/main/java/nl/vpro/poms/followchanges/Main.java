@@ -1,7 +1,7 @@
 package nl.vpro.poms.followchanges;
 
 import lombok.SneakyThrows;
-import lombok.extern.slf4j.Slf4j;
+import lombok.extern.log4j.Log4j2;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
@@ -10,10 +10,11 @@ import java.io.*;
 import java.time.Duration;
 import java.time.Instant;
 
+import org.meeuw.collections.CountedIterator;
+
 import nl.vpro.api.client.frontend.NpoApiClients;
 import nl.vpro.api.client.utils.NpoApiMediaUtil;
 import nl.vpro.domain.api.*;
-import nl.vpro.util.CountedIterator;
 import nl.vpro.util.Env;
 import nl.vpro.util.picocli.Picocli;
 
@@ -23,7 +24,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
  * @author Michiel Meeuwissen
  */
 @SuppressWarnings({"FieldMayBeFinal", "InfiniteLoopStatement", "BusyWait"})
-@Slf4j
+@Log4j2
 @Command(name = "followchange", mixinStandardHelpOptions = true, version = "1.0",
          description = "Follows the media changes feed of the NPO API")
 public class Main implements Runnable {
@@ -60,7 +61,7 @@ public class Main implements Runnable {
         int call = 0;
         while(true) {
 
-            try (CountedIterator<MediaChange> changes = mediaUtil.changes(profile, false, start, mid, Order.ASC, null, Deletes.ID_ONLY, tail)) {
+            try (CountedIterator<MediaChange> changes = mediaUtil.changes(profile, start, mid, Order.ASC, null, Deletes.ID_ONLY, tail)) {
                 while (changes.hasNext()) {
                     MediaChange change = changes.next();
                     if ((! change.isTail()) || showTails) {

@@ -10,9 +10,11 @@
   <packaging>jar</packaging>
 
   <properties>
-    <poms.version>5.30.2</poms.version>
-    <vpro.shared.version>2.28.2</vpro.shared.version>
-    <log4j2.version>2.13.3</log4j2.version>
+    <poms.version>9.0.0</poms.version>
+    <vpro.shared.version>6.0.0</vpro.shared.version>
+
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.proc>full</maven.compiler.proc> <!-- lombok on jdk >= 23 -->
     <env>PROD</env>
   </properties>
 
@@ -22,16 +24,15 @@
     <plugins>
       <plugin>
         <artifactId>maven-compiler-plugin</artifactId>
-        <version>3.8.1</version>
+        <version>3.16.0</version>
         <configuration>
-          <source>11</source>
-          <target>11</target>
+          <release>25</release>
         </configuration>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-shade-plugin</artifactId>
-        <version>3.2.4</version>
+        <version>3.6.2</version>
         <executions>
           <execution>
             <phase>package</phase>
@@ -50,9 +51,6 @@
                     <Main-Class>nl.vpro.poms.followchanges.Main</Main-Class>
                   </manifestEntries>
                 </transformer>
-                <transformer implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
-                  <resource>META-INF/services/javax.ws.rs.ext.Providers</resource>
-                </transformer>
                 <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
               </transformers>
               <artifactSet/>
@@ -65,7 +63,7 @@
        <plugin>
          <groupId>org.codehaus.mojo</groupId>
          <artifactId>exec-maven-plugin</artifactId>
-        <version>1.6.0</version>
+        <version>3.8.0</version>
         <executions>
           <execution>
             <goals>
@@ -94,31 +92,48 @@
       <artifactId>client-extras</artifactId>
     </dependency>
     <dependency>
-      <groupId>javax.servlet</groupId>
-      <artifactId>javax.servlet-api</artifactId>
-      <version>4.0.1</version>
+      <groupId>nl.vpro.shared</groupId>
+      <artifactId>vpro-shared-util</artifactId>
     </dependency>
     <dependency>
-      <groupId>org.slf4j</groupId>
-      <artifactId>slf4j-simple</artifactId>
-      <version>1.7.32</version>
+      <!-- log4j2 with a reasonable console configuration (log4j2-test.xml) -->
+      <groupId>nl.mmprogrami</groupId>
+      <artifactId>setup-log4j2</artifactId>
+      <classifier>test</classifier>
+      <version>1.8</version>
     </dependency>
     <dependency>
       <groupId>org.projectlombok</groupId>
       <artifactId>lombok</artifactId>
-      <version>1.18.20</version>
+      <version>1.18.48</version>
+      <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>info.picocli</groupId>
       <artifactId>picocli</artifactId>
-      <version>4.6.1</version>
+      <version>4.7.7</version>
     </dependency>
   </dependencies>
 
   <repositories>
     <repository>
-      <id>sonatype_snapshot</id>
-      <url>https://oss.sonatype.org/content/repositories/snapshots</url>
+      <!--
+        Releases published to GitHub Packages (instead of maven central). This needs credentials, also for public packages,
+        so add a server with this id and a token with read:packages to your ~/.m2/settings.xml.
+        Any repository of the organisation will do in the url.
+      -->
+      <id>github-npopoms-repositories</id>
+      <url>https://maven.pkg.github.com/npo-poms/poms-parent</url>
+      <releases>
+        <enabled>true</enabled>
+      </releases>
+      <snapshots>
+        <enabled>false</enabled>
+      </snapshots>
+    </repository>
+    <repository>
+      <id>central-portal-snapshots</id>
+      <url>https://central.sonatype.com/repository/maven-snapshots/</url>
       <releases>
         <enabled>false</enabled>
       </releases>
